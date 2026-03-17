@@ -137,11 +137,11 @@ def add_conversation_controls():
         history = st.session_state.backend.get_conversation_history()
         if history:
             exchanges = len(history) // 2
-            st.sidebar.info(f"💬 Conversation: {exchanges} exchanges stored")
+            st.sidebar.info(f"Conversation: {exchanges} exchanges stored")
             
             # Show memory status
             if exchanges >= 10:
-                st.sidebar.warning("⚠️ Memory full - older messages will be forgotten")
+                st.sidebar.warning("Memory full - older messages will be forgotten")
         else:
             st.sidebar.info("💬 No conversation history yet")
 
