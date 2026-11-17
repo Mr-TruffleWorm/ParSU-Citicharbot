@@ -136,7 +136,6 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <!-- Mobile drawer -->
     <Teleport to="body">
       <div
         v-if="drawerOpen"

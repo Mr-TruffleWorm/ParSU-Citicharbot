@@ -3,7 +3,6 @@ import App from './App.vue'
 import './style.css'
 import sealUrl from './assets/parsu-seal.png'
 
-// Ensure tab favicon uses the university seal (works in prod build hashes)
 function setFavicon(href) {
   let link = document.querySelector("link[rel='icon']")
   if (!link) {

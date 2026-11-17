@@ -20,7 +20,7 @@ __pycache__/
 dist/
 build/
 
-# Local RAG / cache artifacts (rebuildable)
+# Local RAG / cache (rebuildable)
 chroma_db/
 faiss_db/
 models/fastembed_cache/
@@ -31,8 +31,7 @@ data/chunks_cache.pkl
 frontend/node_modules/
 frontend/dist/
 
-# Streamlit / logs / OS / IDE
-.streamlit/secrets.toml
+# Logs / OS / IDE
 *.log
 .DS_Store
 Thumbs.db

@@ -1,5 +1,3 @@
-"""FastAPI wrapper around existing PSUChatBackend (does not modify src/)."""
-
 from __future__ import annotations
 
 import logging
@@ -12,39 +10,41 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from src.backend_config import PSUChatBackend
+from src.chat_backend import PSUChatBackend
 
 logger = logging.getLogger(__name__)
 
 FRIENDLY_ERROR = "Sorry, I couldn't find an answer right now. Please try again."
 NOT_READY = "The chatbot is not ready yet. Please try again in a moment."
+CORS_ORIGINS = ["http://localhost:5173"]
 
-# Shared RAG instance (filled in lifespan)
 _backend: PSUChatBackend | None = None
-_init_ok: bool = False
-_init_detail: str = "not started"
+_init_ok = False
+_init_detail = "not started"
 _lock = Lock()
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(_app: FastAPI):
     global _backend, _init_ok, _init_detail
+
     _backend = PSUChatBackend()
     ok, detail = _backend.initialize_system()
     _init_ok = bool(ok)
     _init_detail = detail or ("ok" if ok else "initialization failed")
-    if not _init_ok:
-        logger.error("RAG initialization failed: %s", _init_detail)
-    else:
+
+    if _init_ok:
         logger.info("RAG initialized: %s", _init_detail)
+    else:
+        logger.error("RAG initialization failed: %s", _init_detail)
+
     yield
 
 
 app = FastAPI(title="ParSU Citicharbot API", lifespan=lifespan)
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -72,16 +72,14 @@ class HealthResponse(BaseModel):
 
 
 def _apply_history_and_generate(question: str, history: list[dict]) -> tuple[bool, str]:
-    """Set llm.conversation_history then call generate_response under the lock."""
     with _lock:
         if not _init_ok or _backend is None:
             return False, NOT_READY
 
-        # Match ConversationalNvidiaLLM: last 5 Q&A pairs = last 10 messages
-        trimmed = history[-10:]
         if _backend.llm is not None:
             _backend.llm.conversation_history = [
-                {"role": item["role"], "content": item["content"]} for item in trimmed
+                {"role": item["role"], "content": item["content"]}
+                for item in history[-10:]
             ]
 
         return _backend.generate_response(question)

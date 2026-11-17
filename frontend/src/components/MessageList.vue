@@ -60,7 +60,6 @@ watch(
     <div
       class="mx-auto flex w-full max-w-chat flex-col gap-[18px] text-base leading-[1.6] text-black md:gap-6 md:leading-[1.7]"
     >
-      <!-- Greeting: display only -->
       <div class="flex items-start gap-3">
         <div
           class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-white md:h-10 md:w-10"
@@ -76,7 +75,6 @@ watch(
       </div>
 
       <template v-for="(m, i) in messages" :key="i">
-        <!-- User -->
         <div v-if="m.role === 'user'" class="flex items-start justify-end gap-3">
           <div
             class="max-w-[80%] whitespace-pre-wrap rounded-tl-[18px] rounded-tr-[4px] rounded-br-[18px] rounded-bl-[18px] bg-gold px-[14px] py-2.5 text-base font-medium leading-[1.6] text-black md:max-w-[75%] md:rounded-tl-[22px] md:rounded-br-[22px] md:rounded-bl-[22px] md:px-5 md:py-3 md:leading-[1.7]"
@@ -91,7 +89,6 @@ watch(
           </div>
         </div>
 
-        <!-- Bot -->
         <div v-else class="flex items-start gap-3">
           <div
             class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-white md:h-10 md:w-10"
@@ -116,7 +113,6 @@ watch(
         </div>
       </template>
 
-      <!-- Typing indicator -->
       <div
         v-if="isWaiting"
         class="flex items-start gap-3"

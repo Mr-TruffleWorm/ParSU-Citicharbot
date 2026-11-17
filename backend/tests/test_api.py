@@ -21,8 +21,6 @@ def mock_backend():
 @pytest.fixture
 def client(monkeypatch, mock_backend):
     monkeypatch.setattr("backend.main.PSUChatBackend", lambda: mock_backend)
-
-    # Import after patch so lifespan uses the mock
     import backend.main as main_mod
 
     with TestClient(main_mod.app) as test_client:

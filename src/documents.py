@@ -1,4 +1,7 @@
-import os
+"""Load and chunk charter PDF + curated FAQ markdown."""
+
+from __future__ import annotations
+
 from pathlib import Path
 
 from langchain_community.document_loaders import PyPDFLoader
@@ -6,19 +9,14 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 DEFAULT_FAQ_PATH = "data/charter_faq.md"
+DEFAULT_PDF_PATH = "data/charter_data.pdf"
 
 
-def load_document(pdf_path):
-    """Load a PDF document using PyPDFLoader."""
-    loader = PyPDFLoader(pdf_path)
-    return loader.load()
+def load_document(pdf_path: str):
+    return PyPDFLoader(pdf_path).load()
 
 
-def load_faq_documents(faq_path: str = DEFAULT_FAQ_PATH):
-    """
-    Load curated markdown FAQ as one Document per ## section.
-    Returns [] if the file is missing.
-    """
+def load_faq_documents(faq_path: str = DEFAULT_FAQ_PATH) -> list[Document]:
     path = Path(faq_path)
     if not path.exists():
         return []
@@ -28,7 +26,7 @@ def load_faq_documents(faq_path: str = DEFAULT_FAQ_PATH):
     current_title = "Charter FAQ"
     current_parts: list[str] = []
 
-    def flush():
+    def flush() -> None:
         body = "\n".join(current_parts).strip()
         if not body:
             return
@@ -54,21 +52,7 @@ def load_faq_documents(faq_path: str = DEFAULT_FAQ_PATH):
     return sections
 
 
-def load_knowledge_documents(
-    pdf_path: str = "data/charter_data.pdf",
-    faq_path: str = DEFAULT_FAQ_PATH,
-):
-    """PDF pages + curated FAQ sections (FAQ first so rebuilds always include it)."""
-    docs = []
-    if faq_path and os.path.exists(faq_path):
-        docs.extend(load_faq_documents(faq_path))
-    if pdf_path and os.path.exists(pdf_path):
-        docs.extend(load_document(pdf_path))
-    return docs
-
-
-def recursive_chunk(data, chunk_size=600, chunk_overlap=100):
-    """Split loaded document into chunks using RecursiveCharacterTextSplitter."""
+def recursive_chunk(data, chunk_size: int = 600, chunk_overlap: int = 100):
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
