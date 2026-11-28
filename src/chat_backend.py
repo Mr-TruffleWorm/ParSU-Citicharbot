@@ -202,12 +202,27 @@ class PSUChatBackend:
             preview = query[:50] + ("..." if len(query) > 50 else "")
             logger.info("Generating response for query: %s", preview)
 
-            if is_simple_greeting(query):
-                self._remember(query, GREETING_REPLY)
-                return True, GREETING_REPLY
-
             cleaned = normalize_query(query)
             history = list(self.llm.conversation_history)
+
+            if is_simple_greeting(query):
+                if not history:
+                    self._remember(query, GREETING_REPLY)
+                    return True, GREETING_REPLY
+                if has_substantive_prior_answer(history):
+                    response = self.llm._call(
+                        build_reaction_prompt(cleaned),
+                        max_tokens=80,
+                        temperature=0.2,
+                    )
+                    self._remember(query, response)
+                    return True, response
+                again = (
+                    "Hi again — what Citizen's Charter service can I help you with "
+                    "(admission, enrollment, library, dental, IDs, and more)?"
+                )
+                self._remember(query, again)
+                return True, again
 
             if is_low_signal_query(cleaned):
                 self._remember(query, LOW_SIGNAL_REPLY)

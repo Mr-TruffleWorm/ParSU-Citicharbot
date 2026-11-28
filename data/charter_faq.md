@@ -165,3 +165,106 @@ For regular, irregular, transferee, and returnee enrolment paths described in th
 SIAS link used in the charter: https://my.parsu.edu.ph/goa/sias/
 
 Keywords: ICTMO, SIAS credentials, login credentials, my.parsu.edu.ph, pre-enroll, pre-enrol
+
+---
+
+## Borrowing of Books (Library) — LIB003 / CMPSLIB003
+
+Students (and campus faculty/staff where listed) may borrow books from the University / Campus Library.
+
+- Office or Division: Library
+- Classification: Simple
+- Type of Transaction: G2C — Government to Citizen
+- Who may avail: Students; Faculty and Staff (campus borrowing service)
+- Fees: None
+- Total processing time: about 3–4 minutes
+
+### Checklist of requirements
+
+1. Validated Library Card — if student (Library / after library-card application and validation)
+2. Employee ID — if employee (HRMO)
+3. Valid ID — if Contract-of-Service / other eligible personnel (Requesting Party)
+
+### Client Steps
+
+1. Present validated library card (or applicable ID) and the books to be borrowed.
+2. Fill out the book card and the statistics forms (PSU-F-LIB-02; PSU-F-LIB-06 for students; PSU-F-LIB-07 for administrators/faculty/personnel as applicable).
+3. Receive the borrowed books.
+
+### Agency Actions (Library staff / College Librarian / Administrative Aide)
+
+1. Receive the validated library card / ID and check the books to be borrowed.
+2. Check the book card and the statistics forms (PSU-F-LIB-02, PSU-F-LIB-06 / PSU-F-LIB-07).
+3. Release the borrowed books and file the library card and book card.
+
+Keywords: borrow books, borrowing of books, library borrow, how to borrow books, LIB003, CMPSLIB003, PSU-F-LIB-02, library card, College Librarian
+
+---
+
+## Returning of Books (Library) — LIB004 / CMPSLIB004
+
+Return borrowed books to the Library so they can be checked in and recirculated.
+
+- Office or Division: Library
+- Classification: Simple
+- Type of Transaction: G2C — Government to Citizen
+- Who may avail: Students; Faculty and Staff
+- Checklist: Borrowed book/s
+
+### Client Steps
+
+1. Return the borrowed book/s to the Library (or Book Drop where applicable) and register in the statistics logbook (PSU-F-LIB-06 / PSU-F-LIB-07 as applicable).
+2. If overdue: pay overdue fines and fill out the overdue fines logbook (PSU-F-LIB-010).
+3. If unable to pay: fill out Promissory Letter pro forma (PSU-F-LIB-09).
+
+### Agency Actions (Library staff)
+
+1. Receive returned books; check pages and accession number (or log Book Drop returns / quarantine steps where the campus procedure applies).
+2. Check due date; if late, compute and collect overdue fines (charter rates for overnight / classroom / photocopy use).
+3. Issue Promissory Letter pro forma (PSU-F-LIB-09) when payment cannot be made.
+
+Keywords: return books, returning of books, library return, how to return books, LIB004, CMPSLIB004, overdue fines, Book Drop
+
+---
+
+## Dental Consultation / Treatment — CLI001 / CMPSCLI001
+
+Dental services cover assessment, consultation, diagnosis, and tooth extraction for primary oral health needs.
+
+- Office or Division: Medical and Dental Clinic
+- Classification: Simple
+- Type of Transaction: G2C — Government to Citizen
+- Who may avail: Students and PSU Personnel (as listed in the applicable campus charter entry)
+- Fees: None for the basic consultation steps below
+
+### Checklist of requirements
+
+1. Student ID — if student (OSAS)
+2. University Personnel's ID — if personnel/employee (HRMO)
+3. Long Brown Envelope (1 piece) — if new client (Requesting Party)
+4. Oral Health Record, if new client (PSU-F-CLI-03) — Medical and Dental Clinic
+5. Laboratory Request Form, if applicable (PSU-F-CLI-09) — Medical and Dental Clinic
+6. Referral Slip, if applicable (PSU-F-CLI-05) — Medical and Dental Clinic
+7. Medicine and Supplies Issuance Slip, if applicable (PSU-F-CLI-11) — Medical and Dental Clinic
+
+Student tip: if you are a student, bring your Student ID. Personnel ID is for employees, not students. New clients may need a long brown envelope and Oral Health Record (PSU-F-CLI-03).
+
+### Client Steps
+
+1. Present your ID.
+2. Register in the client's logbook / complete forms for the visit purpose.
+3. Proceed for vital signs / anthropometric measurements when required.
+4. Proceed to the consultation area for dental assessment/treatment as advised.
+
+### Agency Actions (Nurse on-duty / Dental Officer — NOT the student's steps)
+
+"Agency Actions" / "personnel actions" means what clinic staff do, not which ID a PSU employee uses.
+
+1. Verify the client's compiled health records.
+   - 1.1 If no health record: advise the client to provide a long brown envelope and issue an Oral Health Record.
+   - 1.2 If a record exists: provide the appropriate form for the client's purpose.
+2. Orient/assist with forms; ask for the chief complaint and assess the client's condition.
+3. Take vital signs (BP, pulse, respiratory rate, height, weight, BMI) and record entries as required.
+4. Interview/examine the client; provide dental diagnosis/treatment; issue referral or laboratory request forms when needed.
+
+Keywords: dental, dentist, dental consultation, dental treatment, tooth extraction, CMPSCLI001, CLI001, Oral Health Record, PSU-F-CLI-03, Medical and Dental Clinic, agency actions, personnel actions, nurse on duty

@@ -39,7 +39,29 @@ _OFFER_MORE_RE = re.compile(
 _DOC_REQUEST_RE = re.compile(
     r"required\s+doc|documents?|checklist|what\s+(?:are|do)\s+(?:the\s+)?"
     r"(?:requirements|docs)|tell\s+(?:it\s+)?(?:to\s+)?me|list\s+(?:them|the|all)|"
-    r"information\s+regarding|more\s+(?:info|details|information)",
+    r"information\s+regarding|more\s+(?:info|details|information)|"
+    r"provide\s+more|explain(?:\s+to\s+me)?(?:\s+clearly)?|how\s+can\s+i\b",
+    re.IGNORECASE,
+)
+
+# Staff procedure columns in the charter (not "PSU personnel" as a client type)
+_PROCESS_REQUEST_RE = re.compile(
+    r"agency\s+actions?|personnel\s+actions?|staff\s+actions?|"
+    r"what\s+(?:does|do)\s+(?:the\s+)?(?:nurse|staff|librarian|office|agency)\b|"
+    r"(?:the\s+)?process(?:\s+regarding)?|procedure|how\s+(?:does|do)\s+it\s+work|"
+    r"client\s+steps?|steps?\s+(?:of|for|in)\b",
+    re.IGNORECASE,
+)
+
+_ROLE_STUDENT_RE = re.compile(
+    r"\b(?:i\s*am|i'm|im|as\s+a)\s+(?:a\s+)?student\b|"
+    r"\bfor\s+(?:a\s+)?student\b|\bstudent\s+po\b",
+    re.IGNORECASE,
+)
+
+_ROLE_PERSONNEL_RE = re.compile(
+    r"\b(?:i\s*am|i'm|im|as\s+a)\s+(?:an?\s+)?"
+    r"(?:personnel|employee|faculty|staff|teacher|instructor)\b",
     re.IGNORECASE,
 )
 
@@ -63,12 +85,14 @@ _FOLLOWUP_RE = re.compile(
     r"^\s*("
     r"what(?:'s| is| are)?\s+(?:that|this|those|these|the|it|they)\b|"
     r"what\s+credentials\b|which\s+credentials\b|"
-    r"how(?:\s+about)?\s*(?:it|that|this|those)?\s*\??\s*$|"
+    r"how(?:\s+about)?\b|"
     r"and\s+then\b|what\s+next\b|what\s+about\b|"
     r"where(?:\s+is|\s+do|\s+can)?\b.*\b(?:that|this|it)\b|"
     r"who\s+(?:is|are|do|handles)\b.*\b(?:that|this|it)\b|"
     r"(?:that|this|those|these|it)\s*\??\s*$|"
-    r"why\??\s*$|how\??\s*$|when\??\s*$"
+    r"why\??\s*$|how\??\s*$|when\??\s*$|"
+    r"i\s*am\s+a\s+student|i'?m\s+a\s+student|agency\s+actions?|"
+    r"personnel\s+actions?|more\s+information|explain"
     r")",
     re.IGNORECASE,
 )
@@ -96,7 +120,8 @@ _QUERY_TYPO_FIXES = (
 _SERVICE_TERMS_RE = re.compile(
     r"enrol|admit|admission|id|tor|document|credential|sias|ictmo|"
     r"registrar|fee|step|irregular|transferee|returnee|shifter|parsu|psu|"
-    r"diploma|transcript|clearance|freshman|freshmen|parsucat",
+    r"diploma|transcript|clearance|freshman|freshmen|parsucat|"
+    r"library|borrow|book|return|dental|dentist|clinic|tooth",
     re.I,
 )
 
@@ -111,6 +136,18 @@ _TOPIC_PATTERNS = (
     ("official transcript of records", r"\botr\b|transcript"),
     ("student ID", r"student\s+id|\bid\s+card"),
     ("transferee enrolment", r"transferee"),
+    (
+        "dental consultation treatment Medical and Dental Clinic CMPSCLI001",
+        r"dental|dentist|tooth|oral\s+health|cli001|cmpscli",
+    ),
+    (
+        "returning of books library CMPSLIB004",
+        r"return(?:ing)?\s+(?:of\s+)?books?|book\s+drop|lib004|cmpslib004",
+    ),
+    (
+        "borrowing of books library CMPSLIB003",
+        r"borrow(?:ing)?\s+(?:of\s+)?books?|library\s+card|lib003|cmpslib003|\blibrary\b",
+    ),
 )
 
 GREETING_REPLY = (
@@ -290,6 +327,26 @@ def boost_retrieval_query(query: str) -> str:
             "(ParSUCAT Result PSU-F-GAP-04 Incoming Freshmen Undergrad enrollment)"
         )
 
+    if re.search(r"dental|dentist|tooth|oral\s+health", q, re.I):
+        return (
+            f"{q}\n\n"
+            "(Dental Consultation / Treatment CMPSCLI001 CLI001 Medical and Dental Clinic "
+            "Oral Health Record PSU-F-CLI-03 Agency Actions Client Steps)"
+        )
+
+    if re.search(r"return(?:ing)?\s+(?:of\s+)?books?|book\s+drop", q, re.I):
+        return (
+            f"{q}\n\n"
+            "(Returning of Books LIB004 CMPSLIB004 Library overdue fines Agency Actions)"
+        )
+
+    if re.search(r"borrow(?:ing)?\s+(?:of\s+)?books?|\blibrary\b", q, re.I):
+        return (
+            f"{q}\n\n"
+            "(Borrowing of Books LIB003 CMPSLIB003 validated library card "
+            "PSU-F-LIB-02 Client Steps Agency Actions)"
+        )
+
     return q
 
 
@@ -335,41 +392,65 @@ def expand_followup_query(
         return q
 
     topic = topic_hint(last_user, last_assistant)
+    prior = (
+        f"Previous user question: {last_user[:200]}. "
+        f"Previous assistant answer: {last_assistant[:400]}."
+    )
 
     if is_affirmative(q) and assistant_offered_more_detail(last_assistant):
         if assistant_already_listed_documents(last_assistant):
             return q
         return (
-            f"List ALL required documents and steps for {topic} from the "
-            f"Citizen's Charter checklist. Include every item (forms, receipts, "
-            f"IDs, Affidavit of Loss if applicable). Also state authorization "
-            f"letter + valid ID when a parent/authorized representative claims. "
-            f"Office and processing time if present. Do not omit items. "
+            f"List ALL required documents and Client Steps / Agency Actions for "
+            f"{topic} from the Citizen's Charter. Include every checklist item "
+            f"and office/processing time when present. Do not omit items. "
             f"After listing, do NOT ask if they need more details about the "
             f"required documents; stop or ask which single item to clarify."
+        )
+
+    if _PROCESS_REQUEST_RE.search(q):
+        return (
+            f"{q}\n\n"
+            f"(User wants Agency Actions / Client Steps / process for {topic} — "
+            f"what clinic or office STAFF do — NOT another requirements dump. "
+            f"If they said 'personnel actions', that means staff actions in the "
+            f"Agency Actions column, not PSU employee client requirements. "
+            f"{prior})"
+        )
+
+    if _ROLE_STUDENT_RE.search(q):
+        return (
+            f"{q}\n\n"
+            f"(User is a STUDENT asking about {topic}. List only student-applicable "
+            f"requirements and steps from CONTEXT. Do NOT tell a student to get a "
+            f"University Personnel's ID / Employee ID. {prior})"
+        )
+
+    if _ROLE_PERSONNEL_RE.search(q):
+        return (
+            f"{q}\n\n"
+            f"(User is PSU personnel/employee asking about {topic}. Prefer "
+            f"personnel/employee requirements from CONTEXT. {prior})"
         )
 
     if wants_document_list_again(q, history):
         return (
             f"{q}\n\n"
-            f"(User wants the FULL required-documents list for {topic}. "
-            f"Previous user question: {last_user[:200]}. "
-            f"Include every checklist item from CONTEXT, not only the "
-            f"representative/authorization note. After listing, do NOT ask "
-            f"'Do you need more details about the required documents?')"
+            f"(User wants fuller information for {topic}: complete requirements "
+            f"checklist AND Client Steps / Agency Actions from CONTEXT when present. "
+            f"{prior} Do NOT ask 'Do you need more details about the required "
+            f"documents?' afterward.)"
         )
 
     if is_conversational_reaction(q, history):
         return q
 
     word_count = len(q.split())
-    looks_followup = word_count <= 10 or bool(_FOLLOWUP_RE.search(q))
+    looks_followup = word_count <= 12 or bool(_FOLLOWUP_RE.search(q))
     if not looks_followup:
         return q
 
     return (
         f"{q}\n\n"
-        f"(Follow-up about prior conversation on {topic}. "
-        f"Previous user question: {last_user[:240]}. "
-        f"Previous assistant answer: {last_assistant[:400]})"
+        f"(Follow-up about prior conversation on {topic}. {prior})"
     )
